@@ -82,6 +82,7 @@ python run_fix_set.py fix4_out 4 "my_tag/case*"
 ```
 case1/run_case1_instance.sh        placement + routing for one instance
 case1/run_case1_routing_only.sh    routing only, reusing the placement result
+case1/convert_benchmark.py         convert a HBM-Interposer-Benchmark instance to the input format below
 case1/placement/                   IPP; parameters in InputFiles/placement_parameters_case1.csv
 case1/routing/                     MIRP
 ```
@@ -97,8 +98,11 @@ Put each instance in `benchmark datasets/data/case1/instance_case1_<N>/` at the 
 
 Coordinates start at 0. In `ground_via.csv`, layer 1 is the PKG bump side.
 
+The instances in [HBM-Interposer-Benchmark](https://github.com/hansunjin47-arch/HBM-Interposer-Benchmark) can be converted to this format with `convert_benchmark.py`:
+
 ```bash
 cd case1
+python convert_benchmark.py <path>/HBM-Interposer-Benchmark/instances/instance_case1_1 1
 PYTHON=python bash run_case1_instance.sh 1
 ```
 
