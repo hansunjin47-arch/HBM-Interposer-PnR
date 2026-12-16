@@ -1,0 +1,20 @@
+{
+  "_설명": "Case 2~5 (박 저자 [12] 벤치마크, PKG 고정). 졸업논문 '실험 설정'에 적힌 Case 2~5 조정값: sigma=(1.03,1.07,1.17), alpha=1.00, R_max=1.01(entities.py 고정값), L_d=(0,0,0,0), delta_l1/l3 해제, tau_high=tau_low=0.5. 나머지는 졸업논문 Table 5 값(R_d=(0.5,1,0.5,1)).",
+  "placement_dir": "case2-5_placement",
+  "routing_dir": "case2-5_routing",
+  "placement_main": "new_main.py",
+  "routing_main": "main.py",
+  "placement_params_csv": "InputFiles/new_parameters.csv",
+  "routing_params_csv": "InputFiles/parameters.csv",
+  "testcase": {"2": "InputFiles/testcase1.csv", "3": "InputFiles/testcase2.csv", "4": "InputFiles/testcase3.csv", "5": "InputFiles/testcase4.csv"},
+  "place": {
+    "skew_ratio_g1": 1.03, "skew_ratio_g2": 1.07, "skew_ratio_g3": 1.17,
+    "alpha": 1.0, "L1_max": 100000, "L3_max": 100000,
+    "short_ratio": 0.5, "long_ratio": 0.5
+  },
+  "place_setting": {},
+  "route": {
+    "LAYER_DETOUR_LENGTH_1": 0, "LAYER_DETOUR_LENGTH_2": 0, "LAYER_DETOUR_LENGTH_3": 0, "LAYER_DETOUR_LENGTH_4": 0,
+    "LAYER_DETOUR_RATIO_1": 0.5, "LAYER_DETOUR_RATIO_2": 1, "LAYER_DETOUR_RATIO_3": 0.5, "LAYER_DETOUR_RATIO_4": 1
+  }
+}

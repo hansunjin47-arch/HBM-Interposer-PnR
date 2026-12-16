@@ -1,0 +1,73 @@
+# Two-stage placement and routing for HBM interposer design
+
+This repository contains the code for the paper:
+
+> Y. E. Kim, S. J. Han, B.-I. Kim, D. G. Choi, H. K. Kim, and J. R. Kim, "A Two-Stage Placement and Routing Framework for HBM Interposer Design," submitted to *IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems*.
+
+It covers the fixed-PKG experiments on Cases 2–5 (Table VI(a) of the paper): interposer placement (IPP) followed by multi-layer interposer routing (MIRP) and L4 completion.
+
+The Case 1-scale synthetic instances and their solutions are in [HBM-Interposer-Benchmark](https://github.com/hansunjin47-arch/HBM-Interposer-Benchmark).
+
+## Requirements
+
+- Python 3.11 (tested with 3.11.13)
+- numba 0.61, Gurobi 12.0.1 (`gurobipy`, license required), numpy, pandas, scipy, scikit-learn, matplotlib, line_profiler
+
+```bash
+pip install -r requirements.txt
+```
+
+## Layout
+
+```
+run_experiments.py          placement -> routing -> metrics, for each case and seed
+run_case2-5.bat             Windows batch: run_experiments.py + L4 completion
+collect_results.py          collect metrics of runs/ into one spreadsheet
+configs/case2-5_thesis.json parameter set for Cases 2-5
+common/                     seeds, timers, LNS logs (xp.py); WL, Dev, bend, spacing checks (xp_metrics.py)
+case2-5_placement/          IPP (Hungarian + LNS); parameters in InputFiles/new_parameters.csv
+case2-5_routing/            MIRP (A*, LNS re-routing, LNS + Lagrangian relaxation, partial routing)
+postprocess/                L4 completion with updated length bounds (Sec. IV-B-6)
+```
+
+## Input data
+
+The Case 2–5 benchmark data come from [12] in the paper and are not included. Place them as
+
+```
+case2-5_placement/InputFiles/testcase1.csv   Case 2
+case2-5_placement/InputFiles/testcase2.csv   Case 3
+case2-5_placement/InputFiles/testcase3.csv   Case 4
+case2-5_placement/InputFiles/testcase4.csv   Case 5
+```
+
+Each file has one row per signal:
+
+| Column | Description |
+|---|---|
+| `netname` | Signal name |
+| `tsv_x`, `tsv_y` | Base bump center (µm) |
+| `bump_x_post`, `bump_y_post` | Assigned PKG bump center (µm) |
+| `group` | `group1`, `group2`, or `group3` |
+
+## Running
+
+```bash
+python run_experiments.py --profile thesis --cases 2 3 4 5 --seeds 1-5 --tag my_tag
+cd postprocess
+python run_fix_set.py fix4_out 4 "my_tag/case*"
+```
+
+- Results before L4 completion are written to `runs/<tag>/case<c>_seed<s>/`, and results after it to `postprocess/fix4_out/<tag>/case<c>_seed<s>/`. Runs that were already fully connected are skipped by the second step.
+- Parameters can be overridden with `--set`, e.g. `--set route.T_PENALTY=0.2`. See `python run_experiments.py --help`.
+- On Windows, set `TAG` and `SEEDS` in `run_case2-5.bat` and run it.
+
+## Output
+
+| File | Content |
+|---|---|
+| `metrics.json` | Connected signals, WL (µm), bends, Dev (%) per group, spacing violations |
+| `signals_metrics.csv` | Per-signal length on L1–L4, total length, bends |
+| `status.json`, `timing_*.json`, `lns_trace_*.csv` | Settings, runtime, LNS trace |
+| `routing/pkl/signals_<ver>_step14.pkl` | Final routing before L4 completion |
+| `routing/pkl/signals_<ver>_step15.pkl` | Final routing after L4 completion (`fix4_out` only) |

@@ -1,0 +1,8 @@
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+numba>=0.61
+gurobipy>=12.0
+line_profiler

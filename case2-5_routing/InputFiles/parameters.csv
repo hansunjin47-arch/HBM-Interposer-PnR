@@ -1,0 +1,7 @@
+Category,name,value,description
+Name,version,t4_0_c,Version
+,origin_file_dir,./base_die_bump_250306.csv,배치 결과 파일
+,pkg_candidate_file_dir,./pkg_bump_250306.csv,SK Hynix 제공 PKG BUMP 후보군
+,result_file_dir,../배치_ver3(p)_change_pkg/new_result_data_s5_vert4_0_c.csv,Placement 결과 파일
+Spec,setting.py에 전역 변수로 설정해 두었습니다.,,
+Iteration,setting.py에 전역 변수로 설정해 두었습니다.,,

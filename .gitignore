@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+runs/
+postprocess/fix4_out/
+*.pkl
+case2-5_placement/InputFiles/testcase*.csv
+*250306*.csv
