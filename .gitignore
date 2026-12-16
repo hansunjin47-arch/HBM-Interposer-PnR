@@ -5,3 +5,11 @@ postprocess/fix4_out/
 *.pkl
 case2-5_placement/InputFiles/testcase*.csv
 *250306*.csv
+case1/4. 결과/
+case1/routing/InputFiles/
+case1/placement/OutputFiles/
+case1/placement/Plotting/
+case1/routing/OutputFiles/
+case1/routing/Plotting/
+case1/routing/pkl/
+benchmark datasets/

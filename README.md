@@ -4,7 +4,10 @@ This repository contains the code for the paper:
 
 > Y. E. Kim, S. J. Han, B.-I. Kim, D. G. Choi, H. K. Kim, and J. R. Kim, "A Two-Stage Placement and Routing Framework for HBM Interposer Design," submitted to *IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems*.
 
-It covers the fixed-PKG experiments on Cases 2–5 (Table VI(a) of the paper): interposer placement (IPP) followed by multi-layer interposer routing (MIRP) and L4 completion.
+It contains two versions of the framework: interposer placement (IPP) followed by multi-layer interposer routing (MIRP).
+
+- Root folder: fixed-PKG experiments on Cases 2–5 (Table VI(a) of the paper).
+- `case1/`: Case 1-scale instances, where PKG bumps are assigned by the placement. See [Case 1](#case-1).
 
 The Case 1-scale synthetic instances and their solutions are in [HBM-Interposer-Benchmark](https://github.com/hansunjin47-arch/HBM-Interposer-Benchmark).
 
@@ -71,3 +74,32 @@ python run_fix_set.py fix4_out 4 "my_tag/case*"
 | `status.json`, `timing_*.json`, `lns_trace_*.csv` | Settings, runtime, LNS trace |
 | `routing/pkl/signals_<ver>_step14.pkl` | Final routing before L4 completion |
 | `routing/pkl/signals_<ver>_step15.pkl` | Final routing after L4 completion (`fix4_out` only) |
+
+## Case 1
+
+`case1/` runs the full five-step placement (Fig. 2), including the base–via2 step with the PKG availability term, and then routing. It is a working copy adapted to read synthetic instances; it is not byte-identical to the code used for the paper.
+
+```
+case1/run_case1_instance.sh        placement + routing for one instance
+case1/run_case1_routing_only.sh    routing only, reusing the placement result
+case1/placement/                   IPP; parameters in InputFiles/placement_parameters_case1.csv
+case1/routing/                     MIRP
+```
+
+Put each instance in `benchmark datasets/data/case1/instance_case1_<N>/` at the repository root:
+
+| File | Columns / content |
+|---|---|
+| `micro_bump.csv` | `group` (`G1`–`G5`), `micro_id`, `micro_x`, `micro_y`: base bumps (µm) |
+| `C4_candidate.csv` | `candidate_id`, `C4_x`, `C4_y`: PKG bump candidates (µm) |
+| `input_case1_<N>.yaml` | `routing.sigma` (`G1`–`G5`) and `routing.rho` (`M1`–`M4`) |
+| `ground_via.csv` (optional) | `x`, `y`, `layer_from`, `layer_to`: ground vias (µm) |
+
+Coordinates start at 0. In `ground_via.csv`, layer 1 is the PKG bump side.
+
+```bash
+cd case1
+PYTHON=python bash run_case1_instance.sh 1
+```
+
+Results are written to `case1/4. 결과/case1/`. Crossing, direction conflict, and spacing of each placement step are printed to the console before and after LNS; the base–via2 step also prints PKG availability.
