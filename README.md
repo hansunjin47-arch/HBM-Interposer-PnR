@@ -107,3 +107,44 @@ PYTHON=python bash run_case1_instance.sh 1
 ```
 
 Results are written to `case1/4. 결과/case1/`. Crossing, direction conflict, and spacing of each placement step are printed to the console before and after LNS; the base–via2 step also prints PKG availability.
+
+## Case 1 (TCAD code)
+
+`case1_tcad/` is the Case 1 code in the version used to reproduce Tables V and VII of the paper. It differs from `case1/` above:
+
+- The placement and routing source files are the TCAD Case 1 code. The ground-via changes are included in `placement/new_function.py` and `routing/functions_sub_gnd.py`.
+- Step S2 of the placement calls the soft PKG matching (`make_pkg_violation`) and the window repair (`repair_out_of_window_s2`).
+- The parameters in `placement/InputFiles/new_parameters.csv` and `routing/setting.py` / `routing/entities.py` are the Case 1 values of Table IV.
+- `postprocess/fix7s_c1.py` is the post-processing of Sec. IV-B-6. It starts from `postprocess/fix_l4v.py` and adds two things: the Case 1 σ values, and a last step that lengthens the short signals of any group whose Dev exceeds σ.
+- The option `viafix` turns on a via relocation fix (`HBM_TOY_VIA_FIX=1`, `HBM_VIA_DIST_W=0.05`). This fix is not part of the paper. Everything else stays the same as `base`.
+
+```
+case1_tcad/run_case1_tcad.sh   placement -> routing -> metrics -> post-processing, one run
+case1_tcad/placement/          IPP (new_main.py)
+case1_tcad/routing/            MIRP (main.py); functions_sub_gnd.py is used for synthetic instances
+case1_tcad/tools/param_check.py   compares the parameters of a run folder with Table IV
+postprocess/fix7s_c1.py        post-processing for Case 1
+```
+
+For a synthetic instance of [HBM-Interposer-Benchmark](https://github.com/hansunjin47-arch/HBM-Interposer-Benchmark), set `PY`:
+
+```bash
+PY=python bash case1_tcad/run_case1_tcad.sh base 1 runs_case1/inst1_base \
+    <path>/HBM-Interposer-Benchmark/instances/instance_case1_1/base_bump.csv \
+    <path>/HBM-Interposer-Benchmark/instances/instance_case1_1/pkg_bump_candidate.csv
+```
+
+- For synthetic instances, the L2–L3 ground vias are placed on a 100 µm grid (`HBM_GND_PITCH`). The grid is centered between via2 candidates.
+- For synthetic instances, the base grid unit is 60 µm.
+- If no csv files are given, the script reads `placement/InputFiles/base_die_bump_250306.csv` and `pkg_bump_250306.csv`. These are the real Case 1 data and are not included. For those data, set `excluded_signals` in `new_parameters.csv` to the net names to exclude (e.g. differential pairs).
+
+The script writes these files to the output folder:
+
+| Path | Content |
+|---|---|
+| `run_status.txt` | Return codes and runtimes |
+| `param_check.txt` | Parameter check against Table IV |
+| `metrics_step14/` | Metrics after routing |
+| `fix7s/metrics.json` | Metrics after post-processing |
+
+A Case 1-scale run takes 3–4 h and needs up to about 31 GB of memory. The run used Gurobi 13.0.2.

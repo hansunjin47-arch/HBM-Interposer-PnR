@@ -1,0 +1,7 @@
+Category,name,value,description
+Name,version,case1,Version
+,origin_file_dir,./base_die_bump_250306.csv,Base bump file
+,pkg_candidate_file_dir,./pkg_bump_250306.csv,PKG bump candidates
+,result_file_dir,../placement/new_result_data_s5_vercase1.csv,Placement result
+Spec,see setting.py,,
+Iteration,see setting.py,,
