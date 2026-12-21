@@ -8,7 +8,7 @@
 #              real : real Case 1 data in placement/InputFiles (not included)
 # Environment: PY (python executable, default "python")
 set -u
-MODE=$1; SEED=$2; INST=$3; R=$(realpath -m "$4")
+MODE=$1; SEED=$2; INST=$3; mkdir -p "$4" && R=$(cd "$4" && pwd) || exit 1
 case $MODE in base|viafix) ;; *) echo "mode must be base or viafix"; exit 1;; esac
 source "$(dirname "$0")/_common.sh"
 V=${MODE}_s$SEED

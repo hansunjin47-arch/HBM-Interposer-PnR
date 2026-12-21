@@ -173,4 +173,9 @@ The seed defaults to the seed of the earlier run.
 | `metrics_step14/metrics.json` | Metrics after routing |
 | `fix7s/metrics.json` | Metrics after post-processing: connected signals, WL, bends, Dev per group, spacing violations |
 
-A Case 1-scale run takes 3–4 h and needs up to about 31 GB of memory. The runs for the paper reproduction used Gurobi 13.0.2.
+### Requirements and runtime
+
+- `bash` is required (Linux, macOS, or Git Bash on Windows). Set `PY` to the Python executable.
+- Gurobi needs an academic or commercial license. The size-limited license that ships with `pip install gurobipy` is too small for the placement MILPs.
+- On a 64 GB Windows PC (Python 3.13.5, Gurobi 13.0.2), one synthetic instance took about 70–105 min: placement 35–45 min, routing 30–65 min, post-processing 1–7 min. The real Case 1 data take about 3 h. Routing of a Case 1-scale instance uses up to about 31 GB of memory.
+- Runs with the same seed are not bit-identical. The placement MILP gives the same solution, but small floating-point differences in the following LNS change which moves are accepted, so the final placement and the metrics can differ from run to run. In a repeated run of instance 1 (`base`, seed 1), Dev of group 1 after post-processing was 6.9% in one run and 14.8% in the other. Compare results over several seeds.

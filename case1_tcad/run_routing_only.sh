@@ -8,7 +8,7 @@
 # The via relocation fix only changes the placement, so the routing is the same code for base and viafix.
 # Environment: PY (python executable, default "python")
 set -u
-P=$(realpath -m "$1"); R=$(realpath -m "$2")
+P=$(cd "$1" && pwd) || exit 1; mkdir -p "$2" && R=$(cd "$2" && pwd) || exit 1
 source "$(dirname "$0")/_common.sh"
 [ -f "$P/run_info.txt" ] || { echo "run_info.txt not found in $P"; exit 1; }
 MODE=$(sed -n 's/^mode=//p' "$P/run_info.txt"); INST=$(sed -n 's/^instance=//p' "$P/run_info.txt")
