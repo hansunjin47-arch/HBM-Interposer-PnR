@@ -31,6 +31,7 @@ common/                     seeds, timers, LNS logs (xp.py); WL, Dev, bend, spac
 case2-5_placement/          IPP (Hungarian + LNS); parameters in InputFiles/new_parameters.csv
 case2-5_routing/            MIRP (A*, LNS re-routing, LNS + Lagrangian relaxation, partial routing)
 postprocess/                L4 completion with updated length bounds (Sec. IV-B-6)
+ask_competition_instances/  ASK competition instances (small/medium/large, 3 each) with reference solutions; see its README.txt
 ```
 
 ## Input data

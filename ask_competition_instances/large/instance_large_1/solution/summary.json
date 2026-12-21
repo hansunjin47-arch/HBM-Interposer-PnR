@@ -1,0 +1,20 @@
+{
+  "feasible": true,
+  "total_violations": 0,
+  "metrics": {
+    "total_routing_length": 510017.386,
+    "total_bends": 3204,
+    "objective": 590117.386,
+    "eta": 25.0
+  },
+  "placement": {
+    "feasible": true,
+    "total_violations": 0,
+    "by_category": {}
+  },
+  "routing": {
+    "feasible": true,
+    "total_violations": 0,
+    "by_category": {}
+  }
+}
