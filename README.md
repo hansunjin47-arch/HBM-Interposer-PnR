@@ -110,41 +110,67 @@ Results are written to `case1/4. 결과/case1/`. Crossing, direction conflict, a
 
 ## Case 1 (TCAD code)
 
-`case1_tcad/` is the Case 1 code in the version used to reproduce Tables V and VII of the paper. It differs from `case1/` above:
+`case1_tcad/` holds the Case 1 code that was used to reproduce Tables V and VII of the paper. It differs from `case1/` above in these ways:
 
-- The placement and routing source files are the TCAD Case 1 code. The ground-via changes are included in `placement/new_function.py` and `routing/functions_sub_gnd.py`.
+- The placement and routing source files are the TCAD Case 1 code. The ground-via changes are in `placement/new_function.py` and `routing/functions_sub_gnd.py`.
 - Step S2 of the placement calls the soft PKG matching (`make_pkg_violation`) and the window repair (`repair_out_of_window_s2`).
-- The parameters in `placement/InputFiles/new_parameters.csv` and `routing/setting.py` / `routing/entities.py` are the Case 1 values of Table IV.
-- `postprocess/fix7s_c1.py` is the post-processing of Sec. IV-B-6. It starts from `postprocess/fix_l4v.py` and adds two things: the Case 1 σ values, and a last step that lengthens the short signals of any group whose Dev exceeds σ.
-- The option `viafix` turns on a via relocation fix (`HBM_TOY_VIA_FIX=1`, `HBM_VIA_DIST_W=0.05`). This fix is not part of the paper. Everything else stays the same as `base`.
+- The parameters are the Case 1 values of Table IV. They are set in `placement/InputFiles/new_parameters.csv`, `routing/setting.py` and `routing/entities.py`.
+- `postprocess/fix7s_c1.py` is the post-processing of Sec. IV-B-6. It is `postprocess/fix_l4v.py` with the Case 1 σ values, plus one last step: in each group whose Dev exceeds σ, the short signals are lengthened.
+- The mode `viafix` turns on a via relocation fix in the placement (`HBM_TOY_VIA_FIX=1`, `HBM_VIA_DIST_W=0.05`). This fix is not part of the paper. The mode `base` is the original algorithm. Apart from this fix, the two modes are identical.
 
 ```
-case1_tcad/run_case1_tcad.sh   placement -> routing -> metrics -> post-processing, one run
-case1_tcad/placement/          IPP (new_main.py)
-case1_tcad/routing/            MIRP (main.py); functions_sub_gnd.py is used for synthetic instances
-case1_tcad/tools/param_check.py   compares the parameters of a run folder with Table IV
-postprocess/fix7s_c1.py        post-processing for Case 1
+case1_tcad/run_placement_routing.sh   placement -> routing -> metrics -> post-processing
+case1_tcad/run_routing_only.sh        routing -> metrics -> post-processing, reusing a placement result
+case1_tcad/_common.sh                 steps shared by the two scripts
+case1_tcad/data/instance_case1_<N>/   synthetic instances 1-5
+case1_tcad/placement/                 IPP (new_main.py)
+case1_tcad/routing/                   MIRP (main.py); functions_sub_gnd.py is used for the synthetic instances
+case1_tcad/tools/param_check.py       compares the parameters of a run folder with Table IV
+postprocess/fix7s_c1.py               post-processing for Case 1
 ```
 
-For a synthetic instance of [HBM-Interposer-Benchmark](https://github.com/hansunjin47-arch/HBM-Interposer-Benchmark), set `PY`:
+### Data
+
+`case1_tcad/data/instance_case1_<N>/` contains the five synthetic Case 1-scale instances of [HBM-Interposer-Benchmark](https://github.com/hansunjin47-arch/HBM-Interposer-Benchmark), in the input format of this code. The coordinates are the same as in the benchmark.
+
+| File | Columns | Content |
+|---|---|---|
+| `base_die_bump_case1_<N>.csv` | `netname`, `group`, `tsv_x`, `tsv_y` | Base bumps (µm). The 902 signals are in `group1`–`group5`; `NC` marks a bump without a signal. |
+| `pkg_bump_case1_<N>.csv` | `netname`, `bump_x`, `bump_y` | PKG bump candidates (µm) |
+| `ground_via_100um_case1_<N>.csv` | `name`, `x`, `y`, `diameter_um`, `layer_from`, `layer_to` | L2–L3 ground vias on a 100 µm grid (for reference) |
+
+The code builds the ground vias from `HBM_GND_PITCH` (default 100 µm); `ground_via_100um_case1_<N>.csv` lists the same vias and is not read by the code.
+
+The real Case 1 data are not included. To use them, put `base_die_bump_250306.csv` and `pkg_bump_250306.csv` in `case1_tcad/placement/InputFiles/`, use `real` as the instance, and set `excluded_signals` in `new_parameters.csv`. `excluded_signals` lists the net names to leave out, such as differential pairs.
+
+### Placement and routing
 
 ```bash
-PY=python bash case1_tcad/run_case1_tcad.sh base 1 runs_case1/inst1_base \
-    <path>/HBM-Interposer-Benchmark/instances/instance_case1_1/base_bump.csv \
-    <path>/HBM-Interposer-Benchmark/instances/instance_case1_1/pkg_bump_candidate.csv
+PY=python bash case1_tcad/run_placement_routing.sh <base|viafix> <seed> <instance 1-5 | real> <out_dir>
+# e.g.
+PY=python bash case1_tcad/run_placement_routing.sh base 1 1 runs_case1/inst1_base_s1
 ```
 
-- For synthetic instances, the L2–L3 ground vias are placed on a 100 µm grid (`HBM_GND_PITCH`). The grid is centered between via2 candidates.
-- For synthetic instances, the base grid unit is 60 µm.
-- If no csv files are given, the script reads `placement/InputFiles/base_die_bump_250306.csv` and `pkg_bump_250306.csv`. These are the real Case 1 data and are not included. For those data, set `excluded_signals` in `new_parameters.csv` to the net names to exclude (e.g. differential pairs).
+### Routing only
 
-The script writes these files to the output folder:
+This script runs the routing again on the placement result of an earlier run. The earlier folder is only read; the result goes to a new folder. The via relocation fix changes only the placement, so the routing code is the same for both modes.
+
+```bash
+PY=python bash case1_tcad/run_routing_only.sh <placement_run_dir> <out_dir> [seed]
+# e.g.
+PY=python bash case1_tcad/run_routing_only.sh runs_case1/inst1_base_s1 runs_case1/inst1_base_s1_route2
+```
+
+The seed defaults to the seed of the earlier run.
+
+### Output
 
 | Path | Content |
 |---|---|
+| `run_info.txt` | Mode, seed, instance, version tag |
 | `run_status.txt` | Return codes and runtimes |
-| `param_check.txt` | Parameter check against Table IV |
-| `metrics_step14/` | Metrics after routing |
-| `fix7s/metrics.json` | Metrics after post-processing |
+| `param_check.txt` | Parameter check against Table IV (placement and routing run only) |
+| `metrics_step14/metrics.json` | Metrics after routing |
+| `fix7s/metrics.json` | Metrics after post-processing: connected signals, WL, bends, Dev per group, spacing violations |
 
-A Case 1-scale run takes 3–4 h and needs up to about 31 GB of memory. The run used Gurobi 13.0.2.
+A Case 1-scale run takes 3–4 h and needs up to about 31 GB of memory. The runs for the paper reproduction used Gurobi 13.0.2.
